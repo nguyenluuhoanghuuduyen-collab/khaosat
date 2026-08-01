@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khảo sát Tình hình Căng thẳng & Lòng biết ơn (Pre-Test)</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2E7D32;
+            --primary-light: #E8F5E9;
+            --text-color: #333;
+            --bg-color: #f4f7f6;
+            --border-color: #ddd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        .intro {
+            font-style: italic;
+            background-color: var(--primary-light);
+            padding: 15px;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+            margin-bottom: 25px;
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            background: #fdfbf7;
+            border: 1px dashed #c0b283;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .settings-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .form-group input[type="text"], 
+        .form-group input[type="password"],
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #1b5e20;
+        }
+
+        .btn-secondary {
+            background-color: #555;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #333;
+        }
+        
+        .btn-info {
+            background-color: #1976d2;
+        }
+        
+        .btn-info:hover {
+            background-color: #115293;
+        }
+
+        /* Survey Table */
+        .table-responsive {
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        td:first-child {
+            text-align: left;
+        }
+
+        /* Form Inputs */
+        .personal-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--primary-light);
+        }
+
+        .submit-section .btn {
+            font-size: 1.2em;
+            padding: 15px 30px;
+        }
+
+        /* Result Panel */
+        #result-container {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e3f2fd;
+            border-left: 5px solid #1976d2;
+            border-radius: 8px;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            font-style: italic;
+            color: #555;
+        }
+        
+        .note {
+            font-size: 0.85em;
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 600px) {
+            .personal-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>PHIẾU KHẢO SÁT TÌNH HÌNH CĂNG THẲNG VÀ MỨC ĐỘ BIẾT ƠN</h1>
+    <h3 style="margin-top: -10px;">(PRE-TEST)</h3>
+
+    <!-- Khu vực Cài đặt API thông minh -->
+    <div class="settings-panel" id="api-settings">
+        <div class="settings-row">
+            <div class="form-group">
+                <label>API Key Gemini (Bảo mật):</label>
+                <input type="password" id="apiKey" placeholder="Nhập API Key của bạn...">
+            </div>
+            <div class="form-group" style="flex: 0; min-width: 250px;">
+                <label>&nbsp;</label>
+                <button class="btn btn-info" onclick="fetchAvailableModels()" style="width: 100%;">Kiểm tra Key & Tải Mô hình</button>
+            </div>
+        </div>
+        
+        <div class="settings-row">
+            <div class="form-group">
+                <label>Danh sách Mô hình khả dụng với API Key này:</label>
+                <select id="modelSelect">
+                    <option value="">-- Vui lòng bấm Tải Mô Hình trước --</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex: 0;">
+                <label>&nbsp;</label>
+                <button class="btn btn-secondary" onclick="saveSettings()">Lưu Cấu Hình</button>
+            </div>
+        </div>
+        <p style="font-size: 0.8em; color: #666; margin: 0; font-style: italic;">Hệ thống sẽ tự động liên hệ với Google để lấy chính xác các mô hình tương thích với API Key của bạn.</p>
+    </div>
+
+    <div class="intro">
+        <strong>Lời mở đầu:</strong> Em thân mến, phiếu khảo sát này nhằm tìm hiểu về trạng thái tinh thần, mức độ căng thẳng cũng như góc nhìn của em trong cuộc sống gần đây. Thông tin em cung cấp hoàn toàn bảo mật và chỉ phục vụ cho mục đích nghiên cứu nhằm hỗ trợ tốt hơn cho học sinh trong học tập và rèn luyện. Hãy trả lời các câu hỏi dưới đây một cách chân thật nhất theo cảm nhận của chính em.
+    </div>
+
+    <form id="surveyForm">
+        <div class="personal-info">
+            <div class="form-group">
+                <label>Họ và tên học sinh (có thể không ghi):</label>
+                <input type="text" id="studentName" placeholder="Nhập họ tên...">
+            </div>
+            <div class="form-group">
+                <label>Lớp:</label>
+                <input type="text" id="studentClass" placeholder="Nhập lớp...">
+            </div>
+            <div class="form-group">
+                <label>Giới tính:</label>
+                <select id="studentGender">
+                    <option value="">Chọn...</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                    <option value="Khác">Khác</option>
+                </select>
+            </div>
+        </div>
+
+        <h2>PHẦN I: THANG ĐO CĂNG THẲNG NHẬN THỨC (PSS-10)</h2>
+        
+        <div class="table-responsive">
+            <table id="pssTable">
+                <thead>
+                    <tr>
+                        <th>Nội dung câu hỏi</th>
+                        <th>0</th><th>1</th><th>2</th><th>3</th><th>4</th>
+                    </tr>
+                </thead>
+                <tbody id="pssBody">
+                </tbody>
+            </table>
+            <p class="note">Các câu có dấu sao (*) là câu tính điểm ngược (Hệ thống sẽ tự động tính).</p>
+        </div>
+
+        <h2>PHẦN II: THANG ĐO LÒNG BIẾT ƠN (GQ-6)</h2>
+        
+        <div class="table-responsive">
+            <table id="gqTable">
+                <thead>
+                    <tr>
+                        <th>Nội dung phát biểu</th>
+                        <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th>
+                    </tr>
+                </thead>
+                <tbody id="gqBody">
+                </tbody>
+            </table>
+            <p class="note">Các câu có dấu sao (*) là câu tính điểm ngược (Hệ thống sẽ tự động tính).</p>
+        </div>
+
+        <h2>PHẦN III: TỰ LUẬN NGẮN</h2>
+        
+        <div class="form-group" style="margin-bottom: 20px;">
+            <label>1. Trong tháng qua, áp lực hoặc vấn đề nào khiến em cảm thấy căng thẳng nhất? Em thường làm gì hoặc tìm kiếm sự hỗ trợ từ ai để vượt qua áp lực đó?</label>
+            <textarea id="essay1" required placeholder="Ghi câu trả lời của em tại đây..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>2. Hãy kể tên 1 đến 2 điều hoặc con người cụ thể mà em cảm thấy biết ơn nhất trong cuộc sống hiện tại và chia sẻ lý do vì sao?</label>
+            <textarea id="essay2" required placeholder="Ghi câu trả lời của em tại đây..."></textarea>
+        </div>
+
+        <div style="margin-top: 20px; font-style: italic; text-align: center;">
+            Cảm ơn sự hợp tác và những chia sẻ chân thành của em! Chúc em luôn giữ được tinh thần tích cực và nhiều năng lượng trong học tập.
+        </div>
+
+        <div class="submit-section">
+            <button type="button" class="btn" onclick="submitSurvey()">Hoàn thành & Nhận Lời Khuyên từ AI</button>
+        </div>
+    </form>
+
+    <div class="loader" id="loader">
+        Đang phân tích dữ liệu và khởi tạo phản hồi từ chuyên gia AI... Vui lòng đợi trong giây lát.
+    </div>
+
+    <div id="result-container">
+        <h2 style="color: #1976d2;">Góc Tư Vấn Học Đường</h2>
+        <div id="ai-response"></div>
+    </div>
+</div>
+
+<script>
+    const pssQuestions = [
+        "Em cảm thấy buồn phiền vì một việc gì đó xảy ra bất ngờ?",
+        "Em cảm thấy mình không thể kiểm soát được những điều quan trọng trong cuộc sống?",
+        "Em cảm thấy căng thẳng, hồi hộp và lo âu?",
+        "*Em cảm thấy tự tự tin vào khả năng xử lý các vấn đề cá nhân của mình?",
+        "*Em cảm thấy mọi việc đang diễn ra theo đúng ý muốn của mình?",
+        "Em cảm thấy mình không thể giải quyết được tất cả những công việc phải làm?",
+        "*Em cảm thấy mình có thể kiểm soát được sự bực bội trong cuộc sống?",
+        "*Em cảm thấy mọi thứ đang nằm trong tầm kiểm soát của mình?",
+        "Em cảm thấy tức giận vì những việc nằm ngoài tầm kiểm soát của mình?",
+        "Em cảm thấy khó khăn chồng chất đến mức không thể vượt qua nổi?"
+    ];
+    const pssReverse = [4, 5, 7, 8]; 
+
+    const gqQuestions = [
+        "Em có rất nhiều điều trong cuộc sống để cảm thấy biết ơn.",
+        "Nếu phải kể tên những điều em cảm thấy biết ơn, danh sách đó sẽ rất dài.",
+        "*Em thấy mình có rất ít lý do để biết ơn bất cứ ai hay điều gì.",
+        "Khi nhìn nhận mọi việc, em thường đánh giá cao những con người, sự việc và khía cạnh tích cực xung quanh mình.",
+        "Em có thói quen bày tỏ lòng biết ơn sâu sắc đối với những người đã giúp đỡ hoặc mang lại điều tốt đẹp cho mình.",
+        "*Trải qua thời gian, em nhận ra những điều tốt đẹp ít dần đi, và em không còn cảm thấy biết ơn nhiều nữa."
+    ];
+    const gqReverse = [3, 6];
+
+    function renderTables() {
+        const pssBody = document.getElementById('pssBody');
+        pssQuestions.forEach((q, index) => {
+            let row = `<tr><td>${index + 1}. ${q}</td>`;
+            for (let i = 0; i <= 4; i++) {
+                row += `<td><input type="radio" name="pss${index + 1}" value="${i}" required></td>`;
+            }
+            row += `</tr>`;
+            pssBody.innerHTML += row;
+        });
+
+        const gqBody = document.getElementById('gqBody');
+        gqQuestions.forEach((q, index) => {
+            let row = `<tr><td>${index + 1}. ${q}</td>`;
+            for (let i = 1; i <= 7; i++) {
+                row += `<td><input type="radio" name="gq${index + 1}" value="${i}" required></td>`;
+            }
+            row += `</tr>`;
+            gqBody.innerHTML += row;
+        });
+    }
+
+    // Tự động tải danh sách Model từ Google dựa trên API Key
+    async function fetchAvailableModels() {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        if (!apiKey) {
+            alert("Vui lòng nhập API Key trước khi kiểm tra!");
+            return;
+        }
+
+        const select = document.getElementById('modelSelect');
+        select.innerHTML = '<option value="">Đang tải dữ liệu từ Google...</option>';
+
+        try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`;
+            const response = await fetch(url);
+            
+            if (!response.ok) {
+                throw new Error("API Key không hợp lệ hoặc không có quyền truy cập.");
+            }
+
+            const data = await response.json();
+            select.innerHTML = ''; 
+            let modelCount = 0;
+
+            // Lọc ra các model hỗ trợ generateContent (tạo văn bản)
+            data.models.forEach(model => {
+                if (model.supportedGenerationMethods && model.supportedGenerationMethods.includes("generateContent")) {
+                    // Tên model Google trả về thường có dạng "models/gemini-1.5-flash", ta cần cắt bỏ chữ "models/"
+                    const modelId = model.name.replace('models/', '');
+                    const option = document.createElement('option');
+                    option.value = modelId;
+                    option.text = model.displayName ? `${model.displayName} (${modelId})` : modelId;
+                    select.appendChild(option);
+                    modelCount++;
+                }
+            });
+
+            if (modelCount === 0) {
+                select.innerHTML = '<option value="">API Key này không có mô hình nào hỗ trợ tạo văn bản.</option>';
+                alert("Lỗi: API Key của bạn khả dụng nhưng không có mô hình AI nào tạo được văn bản.");
+            } else {
+                alert(`Đã lấy thành công ${modelCount} mô hình AI từ Google! Vui lòng chọn 1 mô hình và nhấn Lưu Cấu Hình.`);
+                // Khôi phục model đã lưu nếu có trong danh sách vừa tải
+                const savedModel = localStorage.getItem('geminiModel');
+                if (savedModel && Array.from(select.options).some(opt => opt.value === savedModel)) {
+                    select.value = savedModel;
+                }
+            }
+
+        } catch (error) {
+            select.innerHTML = '<option value="">-- Lỗi tải mô hình --</option>';
+            alert("Lỗi: " + error.message);
+        }
+    }
+
+    window.onload = () => {
+        renderTables();
+        
+        const savedKey = localStorage.getItem('geminiApiKey');
+        if (savedKey) {
+            document.getElementById('apiKey').value = savedKey;
+            // Tự động tải model nếu đã có key
+            fetchAvailableModels();
+        }
+    };
+
+    function saveSettings() {
+        const key = document.getElementById('apiKey').value.trim();
+        const model = document.getElementById('modelSelect').value;
+        if(key && model) {
+            localStorage.setItem('geminiApiKey', key);
+            localStorage.setItem('geminiModel', model);
+            alert("Đã lưu API Key và Cấu hình Mô hình thành công!");
+        } else {
+            alert("Vui lòng nhập API Key, bấm Tải mô hình và chọn 1 mô hình trước khi lưu!");
+        }
+    }
+
+    async function submitSurvey() {
+        const form = document.getElementById('surveyForm');
+        
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const apiKey = document.getElementById('apiKey').value.trim() || localStorage.getItem('geminiApiKey');
+        const model = document.getElementById('modelSelect').value || localStorage.getItem('geminiModel');
+
+        if (!apiKey || !model) {
+            alert("Vui lòng thiết lập API Key và chọn Mô hình ở đầu trang trước khi nộp bài!");
+            return;
+        }
+
+        let pssScore = 0;
+        for (let i = 1; i <= 10; i++) {
+            let val = parseInt(document.querySelector(`input[name="pss${i}"]:checked`).value);
+            if (pssReverse.includes(i)) val = 4 - val;
+            pssScore += val;
+        }
+
+        let gqScore = 0;
+        for (let i = 1; i <= 6; i++) {
+            let val = parseInt(document.querySelector(`input[name="gq${i}"]:checked`).value);
+            if (gqReverse.includes(i)) val = 8 - val;
+            gqScore += val;
+        }
+
+        const name = document.getElementById('studentName').value || "Học sinh ẩn danh";
+        const className = document.getElementById('studentClass').value || "Không rõ";
+        const gender = document.getElementById('studentGender').value || "Không rõ";
+        const essay1 = document.getElementById('essay1').value;
+        const essay2 = document.getElementById('essay2').value;
+
+        const promptText = `
+Bạn là một chuyên gia tâm lý học đường / giáo viên chủ nhiệm đầy thấu cảm, đang thực hiện kỷ luật tích cực và luôn hỗ trợ học sinh. Dưới đây là kết quả khảo sát của học sinh:
+- Tên: ${name}, Lớp: ${className}, Giới tính: ${gender}
+- Điểm Căng thẳng (PSS-10): ${pssScore}/40 (0-13: Thấp, 14-26: Trung bình, 27-40: Cao).
+- Điểm Lòng biết ơn (GQ-6): ${gqScore}/42 (Càng cao càng thể hiện lòng biết ơn lớn, trung bình người bình thường ở mức 35-38).
+- Góc nhìn về Áp lực: "${essay1}"
+- Góc nhìn về Lòng biết ơn: "${essay2}"
+
+Nhiệm vụ của bạn:
+1. Gửi lời chào ấm áp tới em học sinh.
+2. Phân tích thật nhẹ nhàng, tinh tế về mức độ căng thẳng và lòng biết ơn của em dựa trên điểm số (không cần báo cáo lại từng con số khô khan, hãy dùng lời động viên).
+3. Dựa vào câu trả lời tự luận, hãy thấu cảm với áp lực của em, và khen ngợi/phân tích những điều em đang biết ơn.
+4. Đưa ra 2-3 lời khuyên tâm lý thực tế, tích cực giúp em quản lý cảm xúc tốt hơn.
+
+Yêu cầu: Trình bày bằng Tiếng Việt, sử dụng định dạng Markdown (có in đậm, gạch đầu dòng) để dễ đọc. Giọng văn chân thành, ấm áp, định hướng kỷ luật tích cực (Positive Discipline).
+        `;
+
+        document.getElementById('loader').style.display = 'block';
+        document.getElementById('result-container').style.display = 'none';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+
+        try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{ text: promptText }]
+                    }]
+                })
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Lỗi kết nối tới Gemini API.");
+            }
+
+            const data = await response.json();
+            const aiText = data.candidates[0].content.parts[0].text;
+
+            document.getElementById('ai-response').innerHTML = marked.parse(aiText);
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('result-container').style.display = 'block';
+            window.scrollTo({ top: document.getElementById('result-container').offsetTop, behavior: 'smooth' });
+
+        } catch (error) {
+            document.getElementById('loader').style.display = 'none';
+            alert("Lỗi khi kết nối với AI: " + error.message);
+        }
+    }
+</script>
+
+</body>
+</html>
